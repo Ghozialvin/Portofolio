@@ -1,23 +1,17 @@
 <!doctype html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/Portofolio/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap');
-        /* Google font - Work Sans */
-    </style>
-
-    <title>Ghozi Alvin Portfolio</title>
-  <script type="module" crossorigin src="/Portofolio/assets/index-DPk4Jyis.js"></script>
-  <link rel="stylesheet" crossorigin href="/Portofolio/assets/index-CsMPzhYr.css">
+    <title>Moved | Ghozi Alvin Karim - Portfolio</title>
+    <!-- The portfolio moved from /Portofolio/ to the root domain. Keeps the rest of the path:
+         /Portofolio/projects/ -> https://ghozialvin.github.io/projects/ -->
+    <script>
+        var rest = location.pathname.replace(/^\/Portofolio/i, "") || "/";
+        location.replace("https://ghozialvin.github.io" + rest + location.search + location.hash);
+    </script>
+    <meta http-equiv="refresh" content="0; url=https://ghozialvin.github.io/" />
 </head>
-
 <body>
-    <div id="root"></div>
+    <p>This portfolio has moved to <a href="https://ghozialvin.github.io/">ghozialvin.github.io</a>.</p>
 </body>
-
 </html>
