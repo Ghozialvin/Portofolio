@@ -1,21 +1,22 @@
 # Ghozi Alvin — Portfolio Website
 
-Personal portfolio site built with React 19, Vite, Tailwind CSS v4, and
-DaisyUI. Deployed to GitHub Pages.
+Personal portfolio site with a small admin CMS. Built with React 19, Vite,
+Tailwind CSS v4 and Supabase. Deployed to GitHub Pages.
 
-**Live site:** https://GhoziAlvin.github.io/Portofolio
+**Live site:** https://ghozialvin.github.io
 
 ## Tech Stack
 
-| Layer         | Tooling                                             |
-| ------------- | ---------------------------------------------------- |
-| Framework     | React 19 + React Router 7 (data router, lazy routes) |
-| Build tool    | Vite 6                                                |
-| Styling       | Tailwind CSS v4, DaisyUI                              |
-| Icons         | Font Awesome, react-icons                             |
-| UI extras     | Swiper (carousels), react-fast-marquee, react-scroll  |
-| Deployment    | gh-pages                                              |
-| Lint / format | ESLint (flat config), Prettier                        |
+| Layer         | Tooling                                                  |
+| ------------- | -------------------------------------------------------- |
+| Framework     | React 19 + React Router 7 (data router, lazy routes)     |
+| Build tool    | Vite 6                                                   |
+| Styling       | Tailwind CSS v4, DaisyUI 5, Inter font                   |
+| Backend / CMS | Supabase (Postgres, Auth, Storage, Row Level Security)   |
+| Icons         | lucide-react, react-icons (brand icons), Simple Icons CDN |
+| UI extras     | react-fast-marquee, react-scroll                         |
+| Deployment    | gh-pages                                                 |
+| Lint / format | ESLint (flat config), Prettier                           |
 
 ## Getting Started
 
@@ -23,133 +24,120 @@ DaisyUI. Deployed to GitHub Pages.
 # 1. Install dependencies
 npm install
 
-# 2. Copy the env template and adjust if needed
+# 2. Copy the env template and fill in your Supabase project values
 cp .env.example .env
 
 # 3. Start the dev server
 npm run dev
 ```
 
-The app runs at http://localhost:5173 by default.
+The site runs at http://localhost:5173/ and the admin panel at
+http://localhost:5173/admin/login.
+
+Without Supabase credentials the site still renders, using the content in
+`src/data/fallbackData.js`.
 
 ## Available Scripts
 
-| Script            | Description                                      |
-| ------------------ | ------------------------------------------------- |
-| `npm run dev`       | Start the Vite dev server with HMR                |
-| `npm run build`     | Type-check-free production build → `dist/`        |
-| `npm run preview`   | Preview the production build locally              |
-| `npm run lint`      | Run ESLint across the project                     |
-| `npm run deploy`    | Build and publish `dist/` to GitHub Pages          |
+| Script            | Description                                  |
+| ----------------- | -------------------------------------------- |
+| `npm run dev`     | Start the Vite dev server with HMR           |
+| `npm run build`   | Production build → `dist/`, then SEO files (per-page HTML, sitemap, robots) |
+| `npm run preview` | Preview the production build locally         |
+| `npm run lint`    | Run ESLint across the project                |
+| `npm run deploy`  | Build and publish `dist/` to the `Ghozialvin.github.io` repository |
+| `npm run deploy:legacy-redirect` | Publish a redirect from the old `/Portofolio/` address |
 
 ## Project Structure
 
 ```
-my-webporto/
-├── public/                  # Static files copied as-is (favicon, etc.)
+my-webporto-rect/
+├── docs/                    # Setup guide (CMS_README.md) and design notes
+├── scripts/
+│   ├── generate-seo.mjs     # Post-build: per-page HTML, sitemap.xml, robots.txt, 404.html
+│   ├── legacy-redirect/     # Redirect from the old /Portofolio/ URL
+│   └── start-tunnel.ps1     # Dev server + Cloudflare quick tunnel
+├── supabase/
+│   ├── migrations/          # Database schema, RLS policies, storage bucket
+│   └── seed.sql             # Initial portfolio content
+├── public/                  # Static files copied as-is (favicons, manifest, og-image)
 ├── src/
-│   ├── assets/               # Images and brand assets, imported by components
-│   │   ├── images/
-│   │   │   ├── certificates/  # Certification images used in the Blog section
-│   │   │   ├── portfolio/     # Project screenshots used in the Portfolio section
-│   │   │   └── profile/       # Profile / hero photos
-│   │   └── logo/              # Site logo
-│   ├── components/            # One folder per UI section/feature
-│   │   ├── common/             # Shared, cross-page building blocks
-│   │   │   ├── footer/
-│   │   │   ├── loading/
-│   │   │   ├── navbar/
-│   │   │   ├── scroll-to-top/
-│   │   │   └── social-media/
-│   │   ├── blog/                # "Certification" section
-│   │   ├── contact/              # (currently disabled, see Home.jsx)
-│   │   ├── happy-clients/        # "Skills & Tools" marquee
-│   │   ├── introduction/
-│   │   ├── portfolio/
-│   │   ├── profession/           # (currently disabled)
-│   │   ├── profile/
-│   │   ├── testimonial/          # (currently disabled)
-│   │   ├── work-process/
-│   │   └── work-together/
-│   ├── config/
-│   │   └── navigation.js         # Single source of truth for in-page nav links
-│   ├── layouts/
-│   │   └── MainLayout.jsx        # NavBar + <Outlet /> + Footer shell
-│   ├── pages/
-│   │   └── Home.jsx              # Composes the section components into the home page
-│   ├── routes/
-│   │   └── Router.jsx            # createBrowserRouter definition, lazy-loaded routes
-│   ├── styles/
-│   │   └── index.css             # Tailwind entry point + theme tokens
-│   └── main.jsx                  # App entry point
+│   ├── assets/              # Site logo (UI asset)
+│   ├── components/
+│   │   ├── admin/           # Admin panel: editors, uploader, route guard
+│   │   ├── common/          # Shared pieces (Toast)
+│   │   └── public/          # Sections of the public site
+│   ├── context/             # Auth and theme providers
+│   ├── data/                # Fallback content used when Supabase is unavailable
+│   ├── hooks/               # usePortfolioData
+│   ├── layouts/             # AdminLayout
+│   ├── lib/                 # Supabase client, assetUrl (Storage paths → URLs)
+│   ├── pages/               # Home and admin pages
+│   ├── routes/              # Router definition
+│   ├── services/            # Content and storage access (Supabase)
+│   ├── styles/              # Tailwind entry point + theme
+│   └── main.jsx             # App entry point
 ├── eslint.config.js
-├── jsconfig.json             # Enables editor auto-complete for the @ path aliases below
+├── jsconfig.json            # Editor support for the path aliases
 ├── vite.config.js
 └── package.json
 ```
 
 ### Import aliases
 
-To avoid fragile relative imports (`../../../assets/...`), the project
-defines path aliases in `vite.config.js` (and mirrors them in
-`jsconfig.json` for editor IntelliSense):
-
-| Alias          | Points to        |
-| -------------- | ----------------- |
-| `@`            | `src/`             |
-| `@assets`      | `src/assets/`      |
-| `@components`  | `src/components/`  |
-| `@config`      | `src/config/`      |
-| `@layouts`     | `src/layouts/`     |
-| `@pages`       | `src/pages/`       |
-| `@routes`      | `src/routes/`      |
-| `@styles`      | `src/styles/`      |
-
-Example:
-
-```js
-import Profile from "@components/profile/Profile";
-import person from "@assets/images/profile/about-photo.jpeg";
-```
+| Alias     | Points to     |
+| --------- | ------------- |
+| `@`       | `src/`        |
+| `@assets` | `src/assets/` |
 
 ## Environment Variables
 
-| Variable          | Purpose                                                                 |
-| ------------------ | ------------------------------------------------------------------------ |
-| `VITE_REPO_NAME`   | Repository name, used to compute the Vite `base` path for GitHub Pages. |
+| Variable                 | Purpose                                                       |
+| ------------------------ | ------------------------------------------------------------- |
+| `VITE_BASE_PATH`         | Base path of the site; `/` for https://ghozialvin.github.io    |
+| `VITE_SUPABASE_URL`      | Supabase project URL                                          |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon / publishable key (safe for the browser)        |
 
-Copy `.env.example` to `.env` and adjust as needed. `.env` is git-ignored.
+`.env` is git-ignored. Never put the Supabase service_role / secret key in it.
 
-## Adding a New Section
+## Content Files (images, CV)
 
-1. Create a folder under `src/components/<section-name>/` (kebab-case).
-2. Export a default component, e.g. `src/components/<section-name>/SectionName.jsx`.
-3. Import it in `src/pages/Home.jsx` using the `@components` alias and place it
-   in the layout.
-4. If it should appear in the nav bar / footer, add an entry to
-   `src/config/navigation.js` with a `sectionId` matching the `id` prop on
-   the section's root element.
+Project screenshots, certificates, profile photos and the CV are **not** in the
+repository. They live in the Supabase Storage bucket `portfolio-assets`:
 
-## Known Follow-ups
+| Folder          | Contents               |
+| --------------- | ---------------------- |
+| `profile/`      | Hero and About photos  |
+| `projects/`     | Project screenshots    |
+| `certificates/` | Certificate images     |
+| `documents/`    | CV (PDF)               |
 
-These were intentionally left as-is because they change *behavior*, not just
-file structure — flagging them here for a future pass:
+The database stores only the path inside the bucket (e.g.
+`projects/beach-waste-detection.png`); `src/lib/assetUrl.js` turns it into the
+public URL. Upload or replace files from the admin panel.
 
-- `Contact`, `Testimonial`, and `Profession` sections exist but are commented
-  out in `src/pages/Home.jsx` pending final content.
-- `HappyClients.jsx` fetches brand SVG icons from third-party CDNs
-  (`simpleicons.org`, `unpkg.com`, `jsdelivr.net`) at runtime. This means
-  those icons require an internet connection at page-load and may show a
-  brief placeholder while loading. Consider vendoring the SVGs locally under
-  `public/icons/` for reliability and performance.
+## Supabase Setup
+
+See [docs/CMS_README.md](docs/CMS_README.md) for creating the project,
+running the migration and seed, and creating the admin user.
 
 ## Deployment
-
-The site deploys to GitHub Pages via `gh-pages`:
 
 ```bash
 npm run deploy
 ```
 
-This runs `vite build` (via `predeploy`) and publishes the `dist/` folder to
-the `gh-pages` branch.
+This runs `npm run build` (via `predeploy`) with the values in `.env` and
+publishes `dist/` to the `main` branch of the `Ghozialvin.github.io` repository,
+which GitHub Pages serves at https://ghozialvin.github.io. The source code stays
+in this repository.
+
+## SEO
+
+- Page titles and descriptions live in `src/lib/seo.js`. Each public section also
+  has its own page (`/about/`, `/projects/`, `/experience/`, `/education/`,
+  `/certifications/`) so Google can index it and may show it as a sitelink.
+- `scripts/generate-seo.mjs` runs after every build and writes those pages' HTML,
+  `sitemap.xml`, `robots.txt`, `404.html` and `.nojekyll`.
+- Admin pages are marked `noindex`.
+- Search Console steps are in [docs/CMS_README.md](docs/CMS_README.md).

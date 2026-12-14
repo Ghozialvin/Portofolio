@@ -6,22 +6,21 @@ import tailwindcss from "@tailwindcss/vite";
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  const repoName = env.VITE_REPO_NAME || "Portofolio";
+  // The site lives at the root of https://ghozialvin.github.io, so the base is "/".
+  // Set VITE_BASE_PATH (e.g. "/my-folder/") only if it is ever served from a subfolder.
+  const base = `/${(env.VITE_BASE_PATH || "/").replace(/^\/+|\/+$/g, "")}/`.replace(/\/+/g, "/");
 
   return {
-    base: `/${repoName}/`,
+    base,
     plugins: [react(), tailwindcss()],
-    server: { open: true },
+    server: {
+      open: true,
+      allowedHosts: [".trycloudflare.com"],
+    },
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),
         "@assets": fileURLToPath(new URL("./src/assets", import.meta.url)),
-        "@components": fileURLToPath(new URL("./src/components", import.meta.url)),
-        "@config": fileURLToPath(new URL("./src/config", import.meta.url)),
-        "@layouts": fileURLToPath(new URL("./src/layouts", import.meta.url)),
-        "@pages": fileURLToPath(new URL("./src/pages", import.meta.url)),
-        "@routes": fileURLToPath(new URL("./src/routes", import.meta.url)),
-        "@styles": fileURLToPath(new URL("./src/styles", import.meta.url)),
       },
     },
   };
